@@ -1,27 +1,32 @@
-# Storage DApp (Frontend)
+# 🌐 DApp de Armazenamento (Frontend)
 
-The **Storage DApp** is a modern web application built with **React** and **TypeScript**. It serves as the control center for users to manage their storage contracts.
+A **DApp de Armazenamento** é uma aplicação web moderna construída com **React** e **TypeScript**. Ela serve como centro de controle para usuários gerenciarem seus contratos de armazenamento.
 
-## 🎨 User Experience
+---
 
-The UI is designed to be simple and intuitive, abstracting the complexities of blockchain and P2P networking.
+## 🎨 Experiência do Usuário
 
-*   **Real-time Logs**: Users can see exactly what's happening in the background (Wormhole connection, IPFS pinning).
-*   **Drag & Drop**: Easy file upload interface.
-*   **QR Codes**: Seamless transfer of Wormhole codes to mobile devices.
+A interface foi projetada para ser simples e intuitiva, abstraindo as complexidades da blockchain e redes P2P:
 
-## 🔧 Technical Implementation
+*   **📝 Logs em Tempo Real**: Visualize exatamente o que está acontecendo nos bastidores (conexão Wormhole, fixação IPFS)
+*   **📤 Drag & Drop**: Interface facilitada para upload de arquivos
+*   **📱 QR Codes**: Transferência simplificada de códigos Wormhole para dispositivos móveis
+*   **📊 Dashboard**: Visualização clara de contratos ativos e histórico de transações
 
-### State Management
-The app uses React hooks (`useState`, `useEffect`) to manage the application state, including the connection to the backend daemon.
+---
+
+## 🔧 Implementação Técnica
+
+### Gerenciamento de Estado
+A aplicação utiliza React hooks (`useState`, `useEffect`) para gerenciar o estado da aplicação, incluindo a conexão com o daemon backend.
 
 ### Server-Sent Events (SSE)
-To provide real-time feedback without polling, the frontend connects to the daemon's event stream.
+Para fornecer feedback em tempo real sem polling, o frontend conecta-se ao stream de eventos do daemon:
 
 ```tsx
 // storage-dapp/src/ui/App.tsx
 
-// ===== SSE =====
+// ===== SSE para Logs em Tempo Real =====
 useEffect(() => {
   try {
     const es = new EventSource('http://127.0.0.1:8088/wormhole/logs')
@@ -31,24 +36,54 @@ useEffect(() => {
     }
     return () => es.close()
   } catch (err) {
-    // Silencioso
+    // Tratamento silencioso de erros
   }
 }, [])
 ```
 
-### Contract Interaction
-The DApp interacts with the Smart Contract to create proposals and monitor deal status.
+### Interação com Smart Contract
+A DApp interage com o Smart Contract para criar propostas e monitorar o status dos contratos:
 
 ```tsx
 async function handleCreateDeal() {
-    // ... validation ...
+    // ... validação de entrada ...
     
-    // Call the backend to start the Wormhole process
+    // Chama o backend para iniciar o processo Wormhole
     const res = await fetch('http://127.0.0.1:8088/wormhole/send', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filename: fileName })
     });
     
-    // ... handle response ...
+    // ... processa resposta e atualiza UI ...
 }
 ```
+
+### Integração com Carteiras Web3
+A aplicação se conecta com a extensão Polkadot.js para gerenciar identidade e assinatura de transações:
+
+```tsx
+// Conexão com carteira Polkadot
+const { web3Accounts, web3Enable } = await import('@polkadot/extension-dapp');
+await web3Enable('Storage Market DApp');
+const accounts = await web3Accounts();
+```
+
+---
+
+## 🚀 Funcionalidades Principais
+
+| Recurso | Descrição |
+|---------|-----------|
+| **Upload de Arquivos** | Interface drag-and-drop com preview |
+| **Geração de Códigos** | Códigos Wormhole automáticos com QR |
+| **Monitoramento** | Acompanhamento de transferências em tempo real |
+| **Gestão de Contratos** | Visualização, renovação e histórico |
+
+---
+
+## 📚 Recursos Relacionados
+
+- 🏗️ [Arquitetura do Sistema](Architecture.md)
+- 🖥️ [Provider Daemon](Provider-Daemon.md)
+- 💻 [Smart Contract](Smart-Contract.md)
